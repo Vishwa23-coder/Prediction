@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Landslide Warning System & Soil Telemetry Dashboard</title>
+  
+  <!-- Modern Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons for premium look -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Sleek Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- Background Decorative Glowing Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <i class="fa-solid fa-mountain-sun logo-icon"></i>
+        <div>
+          <h1>TERRAGUARD IoT</h1>
+          <p class="subtitle">Landslide Monitoring & Early Warning Station</p>
+        </div>
+      </div>
+      
+      <div class="header-meta">
+        <div class="meta-item">
+          <span class="meta-label">System Mode:</span>
+          <span id="systemMode" class="meta-value text-green"><i class="fa-solid fa-circle-check"></i> Connected</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Location:</span>
+          <span class="meta-value">Slope-Zone A4 (Active)</span>
+        </div>
+        <button id="themeToggle" class="btn-icon" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Threat Status and Telemetry -->
+      <section class="left-column">
+        
+        <!-- Threat Level Indicator Banner (Critical Warning Card) -->
+        <div id="threatCard" class="threat-card threat-safe">
+          <div class="threat-header">
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> LANDSLIDE THREAT LEVEL</h3>
+            <span id="timeBadge" class="time-badge">LAST UPDATE: --:--:--</span>
+          </div>
+          <div class="threat-body">
+            <h2 id="threatValue">SAFE</h2>
+            <p id="threatDesc">Soil parameters are within acceptable, stable ranges. No immediate risk detected.</p>
+          </div>
+          <div class="threat-pulse-indicator"></div>
+        </div>
+
+        <!-- Telemetry Cards Grid -->
+        <div class="telemetry-grid">
+          
+          <!-- Card: Soil Moisture -->
+          <div class="telemetry-card card-moisture">
+            <div class="card-icon">
+              <i class="fa-solid fa-droplet"></i>
+            </div>
+            <div class="card-data">
+              <span class="card-title">Soil Moisture</span>
+              <div class="card-value-container">
+                <span id="moistVal" class="card-value">--</span>
+                <span class="card-unit">%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="moistProgress" class="progress-bar bg-moisture" style="width: 0%"></div>
+              </div>
+              <span id="moistStatus" class="card-status-lbl">Waiting...</span>
+            </div>
+          </div>
+
+          <!-- Card: Rain / Water Level -->
+          <div class="telemetry-card card-water">
+            <div class="card-icon">
+              <i class="fa-solid fa-cloud-showers-heavy"></i>
+            </div>
+            <div class="card-data">
+              <span class="card-title">Water Level / Rain</span>
+              <div class="card-value-container">
+                <span id="waterVal" class="card-value">--</span>
+                <span class="card-unit">%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="waterProgress" class="progress-bar bg-water" style="width: 0%"></div>
+              </div>
+              <span id="waterStatus" class="card-status-lbl">Waiting...</span>
+            </div>
+          </div>
+
+          <!-- Card: Temperature -->
+          <div class="telemetry-card card-temp">
+            <div class="card-icon">
+              <i class="fa-solid fa-temperature-half"></i>
+            </div>
+            <div class="card-data">
+              <span class="card-title">Temperature</span>
+              <div class="card-value-container">
+                <span id="tempVal" class="card-value">--</span>
+                <span class="card-unit">°C</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="tempProgress" class="progress-bar bg-temp" style="width: 0%"></div>
+              </div>
+              <span id="tempStatus" class="card-status-lbl">Waiting...</span>
+            </div>
+          </div>
+
+          <!-- Card: Humidity -->
+          <div class="telemetry-card card-hum">
+            <div class="card-icon">
+              <i class="fa-solid fa-wind"></i>
+            </div>
+            <div class="card-data">
+              <span class="card-title">Humidity</span>
+              <div class="card-value-container">
+                <span id="humVal" class="card-value">--</span>
+                <span class="card-unit">%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="humProgress" class="progress-bar bg-hum" style="width: 0%"></div>
+              </div>
+              <span id="humStatus" class="card-status-lbl">Waiting...</span>
+            </div>
+          </div>
+
+        </div> <!-- End Telemetry Grid -->
+
+      </section>
+
+      <!-- Right Column: Charts, Simulation, and Logs -->
+      <section class="right-column">
+        
+        <!-- Live Chart Card -->
+        <div class="glass-panel chart-panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Soil Moisture & Water Level Trends</h3>
+            <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="telemetryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Simulation Control & Logs Row -->
+        <div class="bottom-split-grid">
+          
+          <!-- Simulation Box -->
+          <div class="glass-panel control-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-sliders"></i> Hardware Simulator</h3>
+              <div class="toggle-switch-container">
+                <span class="toggle-label">Simulate</span>
+                <label class="switch">
+                  <input type="checkbox" id="simToggle">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="panel-desc">Drag sliders to mock GPRS data packets when the hardware transmitter is offline.</p>
+              
+              <div class="sim-control-group">
+                <div class="slider-header">
+                  <span>Soil Moisture: <strong id="simMoistVal">30%</strong></span>
+                </div>
+                <input type="range" id="simMoist" min="0" max="100" value="30" class="sim-slider" disabled>
+              </div>
+
+              <div class="sim-control-group">
+                <div class="slider-header">
+                  <span>Water Level / Rain: <strong id="simWaterVal">10%</strong></span>
+                </div>
+                <input type="range" id="simWater" min="0" max="100" value="10" class="sim-slider" disabled>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert Logging Console -->
+          <div class="glass-panel logs-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-terminal"></i> Event Telemetry Logs</h3>
+              <button id="clearLogs" class="btn-clear" title="Clear log window">Clear</button>
+            </div>
+            <div class="logs-console" id="logsConsole">
+              <div class="log-entry log-info">[System Initialized] Monitoring slope parameters...</div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 TerraGuard IoT. Designed with precision for landslide and slope stability engineering.</p>
+      <div class="footer-links">
+        <span class="link-item"><i class="fa-solid fa-satellite-dish"></i> GPRS (SIM800L) Port: 3000</span>
+        <span class="link-item"><i class="fa-solid fa-microchip"></i> Arduino Uno v3</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
